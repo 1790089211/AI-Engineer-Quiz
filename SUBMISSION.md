@@ -16,6 +16,7 @@ uv pip install -e '.[dev]'
 export KEEPSTACK_AI_ENABLED=false
 export KEEPSTACK_OCR_ENABLED=false
 uv run --no-sync python -m keepstack seed
+python scripts/seed_quiz_scenario.py   # 可选：生成 harbor 场景数据供 E2E 复现
 uv run --no-sync python -m keepstack
 # 打开 http://localhost:8000，admin / admin
 
@@ -59,5 +60,4 @@ uv run --no-sync python -m pytest -q
 - **无跨请求快照**：分页与导出的一致性在"数据不变"前提下验收（题目允许，不要求跨请求快照）。
 - **筛选选项统计数字不联动**：facet 计数为全库统计，未做联动（题目明确"不能误标为当前匹配数"，当前未展示为匹配数）。
 - **AI/OCR 功能未接入**：跑在 `KEEPSTACK_AI_ENABLED=false` / `KEEPSTACK_OCR_ENABLED=false` 下（题目不要求模型接入）。
-- **中文/逗号/引号/换行转义**：浏览器实测 + pytest 双重覆盖（`test_export_csv_roundtrip_escaping`）。
 - 未改语义搜索入口 UI（题目允许隐藏，当前保留原样）。
