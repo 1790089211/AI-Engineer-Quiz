@@ -221,6 +221,25 @@ button, input, select { font-family: inherit; font-size: inherit; }
 .toast.ok { border-color: var(--ok); }
 .toast.err { border-color: var(--danger); }
 
+/* ---------- quiz: combined filter bar + pagination ---------- */
+.view-controls { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center;
+  padding: var(--s2); background: var(--base-1); border: 1px solid var(--base-3);
+  border-radius: var(--radius); margin-bottom: var(--s3);
+}
+.filter-bar select, .filter-bar .tag-input { min-width: 170px; }
+.tag-input {
+  padding: 8px 12px; border: 1px solid var(--base-3); border-radius: var(--radius-sm);
+  background: var(--base-1); color: var(--text);
+}
+.tag-input:focus, .filter-bar select:focus { outline: 2px solid var(--accent-dim); border-color: var(--accent); }
+.pagination {
+  display: flex; gap: var(--s2); align-items: center; justify-content: center;
+  margin-top: var(--s3);
+}
+.pagination button[disabled] { opacity: .5; cursor: not-allowed; }
+
 @media (max-width: 880px) {
   .topbar { grid-template-columns: 1fr; gap: var(--s2); }
   .layout { grid-template-columns: 1fr; }

@@ -73,16 +73,34 @@
             <h2 id="result-title">Library</h2>
             <div class="view-controls">
               <span id="active-filter" class="chip hidden"></span>
+              <select id="page-size" title="Results per page">
+                <option value="12">12 / page</option>
+                <option value="24" selected>24 / page</option>
+                <option value="60">60 / page</option>
+              </select>
               <select id="sort">
                 <option value="newest">Newest</option>
                 <option value="oldest">Oldest</option>
                 <option value="name">Name</option>
                 <option value="largest">Largest</option>
               </select>
+              <button id="btn-export" class="btn">Export CSV</button>
             </div>
+          </div>
+          <div class="filter-bar">
+            <select id="filter-collection"><option value="">All collections</option></select>
+            <input id="filter-include-tags" class="tag-input" placeholder="Include tags (comma-separated)">
+            <input id="filter-exclude-tags" class="tag-input" placeholder="Exclude tags (comma-separated)">
+            <button id="btn-apply-filter" class="btn">Apply</button>
+            <button id="btn-clear-filter" class="btn btn-ghost">Clear</button>
           </div>
           <div id="grid" class="grid"></div>
           <div id="empty" class="empty hidden">No assets yet. Click Upload to get started.</div>
+          <div id="pagination" class="pagination hidden">
+            <button id="btn-prev" class="btn btn-ghost">Prev</button>
+            <span id="page-info" class="muted"></span>
+            <button id="btn-next" class="btn btn-ghost">Next</button>
+          </div>
         </div>
 
         <div id="view-collections" class="view hidden">

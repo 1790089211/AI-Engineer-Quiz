@@ -6,6 +6,7 @@ single-page web client is served from the ``web/`` directory at the root.
 """
 from __future__ import annotations
 
+import csv
 import io
 import ipaddress
 import json
@@ -178,16 +179,64 @@ def list_assets(
     q: str = "",
     media_type: Optional[str] = None,
     tag: Optional[str] = None,
+    include_tags: list[str] = Query(default=[]),
+    exclude_tags: list[str] = Query(default=[]),
     collection_id: Optional[int] = None,
     status: str = "active",
     sort: str = "newest",
     mode: str = "keyword",
     limit: int = Query(60, le=200),
-    offset: int = 0,
+    offset: int = Query(0, ge=0),
     user: dict = Depends(require_user),
 ):
-    return search.search(q=q, media_type=media_type, tag=tag, collection_id=collection_id,
-                         status=status, sort=sort, mode=mode, limit=limit, offset=offset)
+    return search.search(q=q, media_type=media_type, tag=tag,
+                         include_tags=include_tags, exclude_tags=exclude_tags,
+                         collection_id=collection_id, status=status, sort=sort,
+                         mode=mode, limit=limit, offset=offset)
+
+
+# CSV export columns, in the order the quiz requires. Tags use ``|`` as the
+# delimiter between multiple tag names (documented in SUBMISSION.md).
+CSV_COLUMNS = ["uuid", "title", "description", "filename", "media_type", "tags", "created_at"]
+
+
+@app.get("/api/assets/export.csv")
+def export_assets_csv(
+    q: str = "",
+    media_type: Optional[str] = None,
+    tag: Optional[str] = None,
+    include_tags: list[str] = Query(default=[]),
+    exclude_tags: list[str] = Query(default=[]),
+    collection_id: Optional[int] = None,
+    status: str = "active",
+    sort: str = "newest",
+    mode: str = "keyword",
+    user: dict = Depends(require_user),
+):
+    """Export every asset matching the current filter/sort, not just the page.
+
+    Reuses the same filter logic as the list endpoint, so the CSV always
+    mirrors what the user sees. Includes a UTF-8 BOM so Excel opens Chinese
+    titles correctly; ``csv.writer`` handles commas/quotes/newlines in fields.
+    """
+    rows = search.export_rows(q=q, media_type=media_type, tag=tag,
+                              include_tags=include_tags, exclude_tags=exclude_tags,
+                              collection_id=collection_id, status=status, sort=sort)
+    buf = io.StringIO()
+    buf.write("\ufeff")  # UTF-8 BOM for Excel compatibility
+    writer = csv.writer(buf)
+    writer.writerow(CSV_COLUMNS)
+    for r in rows:
+        writer.writerow([r["uuid"], r["title"] or "", r["description"] or "",
+                         r["filename"], r["media_type"] or "", r["tags"] or "",
+                         r["created_at"]])
+    payload = buf.getvalue().encode("utf-8")
+    fname = f"keepstack-export-{now_iso()[:10]}.csv"
+    return Response(
+        content=payload,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 def _get_asset_or_404(uuid: str) -> dict:
